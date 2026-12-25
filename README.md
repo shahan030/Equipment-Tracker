@@ -47,6 +47,23 @@ npm install
 npm start                     # http://localhost:4200 (proxies /api and /socket.io to :4000)
 ```
 
+## Deploying (Vercel + Render + MongoDB Atlas)
+
+Vercel serves static sites and short-lived functions, so it can't keep Socket.IO connections open. The app is therefore split across three hosts:
+
+| Part                     | Host                                | Config                       |
+| ------------------------ | ----------------------------------- | ---------------------------- |
+| Angular frontend         | Vercel                              | `frontend/vercel.json`       |
+| Express + Socket.IO API  | Render (free web service)           | `render.yaml` (Blueprint)    |
+| Database                 | MongoDB Atlas (free M0 cluster)     | connection string in Render  |
+
+1. **MongoDB Atlas:** create a free cluster and a database user. Under *Network Access* allow `0.0.0.0/0` (Render's free tier has no fixed IPs). Copy the connection string and add a database name, for example `.../equipment_tracker?retryWrites=true&w=majority`.
+2. **Render:** *New → Blueprint* and pick this repo. When asked, set `MONGO_URI` to the Atlas string, and `CLIENT_ORIGIN` to the Vercel URL from step 3 (put a placeholder for now and update it after). `JWT_SECRET` is generated for you. When it's live, `https://<service>.onrender.com/api/health` returns `{"status":"ok"}`.
+3. **Vercel:** *Add New → Project*, import this repo, set **Root Directory** to `frontend`, and add the environment variable `API_ORIGIN=https://<service>.onrender.com`. The build (`npm run build:vercel`) writes that origin into the bundle, and `vercel.json` handles the build command, output folder and SPA routing.
+4. Back in Render, set `CLIENT_ORIGIN` to the Vercel URL (for example `https://equipment-tracker.vercel.app`). Render redeploys on its own. Several origins can be listed, separated by commas.
+
+Pushing to `main` redeploys both. Free Render instances sleep after about 15 minutes idle, so the first request after that takes around 50 seconds.
+
 ## Seeing real-time sync
 
 1. Sign in, then open the dashboard in **two tabs**, or in a normal and a private window signed in as two different users.

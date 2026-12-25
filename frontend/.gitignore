@@ -46,3 +46,9 @@ Thumbs.db
 # Playwright
 /test-results
 /playwright-report
+
+# Generated at build time by scripts/write-vercel-env.mjs
+/src/environments/environment.vercel.ts
+
+# Vercel
+.vercel

@@ -1,0 +1,26 @@
+# Render Blueprint for the API (Express + Socket.IO). Render → New → Blueprint → pick this repo.
+# MONGO_URI and CLIENT_ORIGIN are asked for during setup; JWT_SECRET is generated.
+services:
+  - type: web
+    name: equipment-tracker-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: MONGO_URI # MongoDB Atlas connection string
+        sync: false
+      - key: CLIENT_ORIGIN # the Vercel URL, e.g. https://equipment-tracker.vercel.app
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: TRUST_PROXY # Render's proxy sits in front; rate limits use the real client IP
+        value: "1"
