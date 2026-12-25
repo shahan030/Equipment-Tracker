@@ -1,0 +1,78 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="space-y-5 p-6">
+    <div>
+      <div class="flex items-baseline justify-between">
+        <label for="name" class="form-label">Name</label>
+        <span class="text-xs text-slate-400">
+          {{ form.controls.name.value.length }}/{{ rules.nameMaxLength }}
+        </span>
+      </div>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        class="form-control"
+        placeholder="e.g. Dell Latitude 7440"
+        autocomplete="off"
+        [class.is-invalid]="fieldError('name')"
+        [attr.aria-invalid]="!!fieldError('name')"
+        aria-describedby="name-error"
+      />
+      @if (fieldError('name'); as error) {
+        <p id="name-error" class="form-error">{{ error }}</p>
+      }
+    </div>
+
+    <div>
+      <label for="type" class="form-label">Type</label>
+      <input
+        id="type"
+        type="text"
+        formControlName="type"
+        class="form-control"
+        placeholder="e.g. Laptop, Projector, Power Tool"
+        autocomplete="off"
+        list="equipment-types"
+        [class.is-invalid]="fieldError('type')"
+        [attr.aria-invalid]="!!fieldError('type')"
+        aria-describedby="type-error"
+      />
+      <datalist id="equipment-types">
+        @for (type of typeSuggestions(); track type) {
+          <option [value]="type"></option>
+        }
+      </datalist>
+      @if (fieldError('type'); as error) {
+        <p id="type-error" class="form-error">{{ error }}</p>
+      }
+    </div>
+
+    <fieldset>
+      <legend class="form-label">Status</legend>
+      <div class="mt-2 grid gap-2 sm:grid-cols-3">
+        @for (status of statuses; track status) {
+          <label class="status-option">
+            <input
+              type="radio"
+              formControlName="status"
+              [value]="status"
+              class="size-4 accent-indigo-600"
+            />
+            {{ status }}
+          </label>
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <div
+    class="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 sm:flex-row sm:justify-end"
+  >
+    <button type="button" class="btn-secondary" (click)="cancel.emit()" [disabled]="saving()">
+      Cancel
+    </button>
+    <button type="submit" class="btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : submitLabel() }}
+    </button>
+  </div>
+</form>

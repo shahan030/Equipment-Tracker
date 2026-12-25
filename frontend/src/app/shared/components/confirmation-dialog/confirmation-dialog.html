@@ -1,0 +1,16 @@
+<div class="p-6">
+  <h2 class="text-lg font-semibold text-slate-900">{{ data.title }}</h2>
+  <p class="mt-2 text-sm text-slate-600">{{ data.message }}</p>
+  <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button type="button" class="btn-secondary" (click)="close(false)">
+      {{ data.cancelText ?? 'Cancel' }}
+    </button>
+    <button
+      type="button"
+      [class]="data.danger ? 'btn-danger' : 'btn-primary'"
+      (click)="close(true)"
+    >
+      {{ data.confirmText ?? 'Confirm' }}
+    </button>
+  </div>
+</div>

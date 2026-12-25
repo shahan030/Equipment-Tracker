@@ -1,0 +1,15 @@
+.status-option {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  box-shadow: inset 0 0 0 1px #cbd5e1;
+}
+
+.status-option:has(input:checked) {
+  background-color: #eef2ff;
+  box-shadow: inset 0 0 0 2px #4f46e5;
+}

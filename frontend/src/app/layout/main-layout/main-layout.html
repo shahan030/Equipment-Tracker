@@ -1,0 +1,17 @@
+<div class="min-h-dvh">
+  <app-navbar
+    [userName]="userName()"
+    [connection]="socket.state()"
+    [sidebarOpen]="sidebarOpen()"
+    (menuToggle)="sidebarOpen.set(!sidebarOpen())"
+    (logout)="logout()"
+  />
+  <div class="flex">
+    <app-sidebar [open]="sidebarOpen()" (close)="sidebarOpen.set(false)" />
+    <main class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

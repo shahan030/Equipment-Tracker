@@ -1,0 +1,118 @@
+<main class="flex min-h-dvh items-center justify-center px-4 py-12">
+  <div class="w-full max-w-sm">
+    <div class="flex flex-col items-center text-center">
+      <span class="logo">
+        <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      </span>
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Create your account</h1>
+      <p class="mt-1 text-sm text-slate-500">Start tracking equipment with your team</p>
+    </div>
+
+    <form
+      class="card mt-8 space-y-5 p-6 sm:p-8"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+    >
+      @if (serverError(); as message) {
+        <p class="notice notice-error" role="alert">{{ message }}</p>
+      }
+
+      <div>
+        <label for="name" class="form-label">Full name</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          class="form-control"
+          placeholder="Jane Doe"
+          autocomplete="name"
+          [attr.maxlength]="rules.nameMaxLength"
+          [class.is-invalid]="error('name')"
+          [attr.aria-invalid]="!!error('name')"
+          aria-describedby="name-error"
+        />
+        @if (error('name'); as message) {
+          <p id="name-error" class="form-error">{{ message }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="email" class="form-label">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="form-control"
+          placeholder="you@company.com"
+          autocomplete="email"
+          [class.is-invalid]="error('email')"
+          [attr.aria-invalid]="!!error('email')"
+          aria-describedby="email-error"
+        />
+        @if (error('email'); as message) {
+          <p id="email-error" class="form-error">{{ message }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="password" class="form-label">Password</label>
+        <div class="relative">
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            class="form-control pr-10"
+            [placeholder]="'At least ' + rules.passwordMinLength + ' characters'"
+            autocomplete="new-password"
+            [class.is-invalid]="error('password')"
+            [attr.aria-invalid]="!!error('password')"
+            aria-describedby="password-error"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <mat-icon class="icon-sm" aria-hidden="true">
+              {{ showPassword() ? 'visibility_off' : 'visibility' }}
+            </mat-icon>
+          </button>
+        </div>
+        @if (error('password'); as message) {
+          <p id="password-error" class="form-error">{{ message }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="confirmPassword" class="form-label">Confirm password</label>
+        <input
+          id="confirmPassword"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="confirmPassword"
+          class="form-control"
+          autocomplete="new-password"
+          [class.is-invalid]="error('confirmPassword')"
+          [attr.aria-invalid]="!!error('confirmPassword')"
+          aria-describedby="confirm-error"
+        />
+        @if (error('confirmPassword'); as message) {
+          <p id="confirm-error" class="form-error">{{ message }}</p>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary w-full" [disabled]="submitting()">
+        {{ submitting() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-500">
+      Already have an account?
+      <a routerLink="/auth/login" class="font-medium text-indigo-600 hover:text-indigo-500"
+        >Sign in</a
+      >
+    </p>
+  </div>
+</main>

@@ -1,0 +1,88 @@
+<div class="mx-auto max-w-3xl space-y-6">
+  <a routerLink="/equipment" class="back-link">
+    <mat-icon class="icon-sm" aria-hidden="true">arrow_back</mat-icon> Back to dashboard
+  </a>
+
+  @if (item(); as item) {
+    <article class="card">
+      <header class="flex flex-col gap-4 border-b border-slate-200 p-6 sm:flex-row sm:items-start">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl font-semibold tracking-tight break-words text-slate-900">
+              {{ item.name }}
+            </h1>
+            <app-equipment-status [status]="item.status" />
+          </div>
+          <p class="mt-1 text-sm text-slate-500">{{ item.type }}</p>
+        </div>
+        <div class="flex gap-2">
+          <a [routerLink]="['/equipment', item._id, 'edit']" class="btn-secondary">
+            <mat-icon class="icon-sm" aria-hidden="true">edit</mat-icon> Edit
+          </a>
+          <button
+            type="button"
+            class="btn-danger"
+            [disabled]="deleting()"
+            (click)="delete(item)"
+          >
+            <mat-icon class="icon-sm" aria-hidden="true">delete</mat-icon>
+            {{ deleting() ? 'Deleting…' : 'Delete' }}
+          </button>
+        </div>
+      </header>
+
+      <dl class="grid gap-x-6 gap-y-5 p-6 sm:grid-cols-2">
+        <div>
+          <dt class="detail-label">Status</dt>
+          <dd class="mt-1.5">
+            <app-equipment-status
+              [status]="item.status"
+              [editable]="true"
+              [busy]="statusBusy()"
+              label="Change status"
+              (statusChange)="changeStatus(item, $event)"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt class="detail-label">Type</dt>
+          <dd class="detail-value">{{ item.type }}</dd>
+        </div>
+        <div>
+          <dt class="detail-label">Created</dt>
+          <dd class="detail-value">{{ item.createdAt | date: 'medium' }}</dd>
+        </div>
+        <div>
+          <dt class="detail-label">Last updated</dt>
+          <dd class="detail-value">{{ item.updatedAt | date: 'medium' }}</dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="detail-label">Equipment ID</dt>
+          <dd class="detail-value font-mono break-all text-slate-600">{{ item._id }}</dd>
+        </div>
+      </dl>
+    </article>
+  } @else if (notFound()) {
+    <div class="card">
+      <app-empty-state
+        icon="error_outline"
+        title="Equipment not found"
+        message="It may have been deleted, or the link is incorrect."
+      >
+        <a routerLink="/equipment" class="btn-primary">Go to dashboard</a>
+      </app-empty-state>
+    </div>
+  } @else if (equipment.error()) {
+    <div class="card">
+      <app-empty-state
+        icon="error_outline"
+        title="Couldn't load equipment"
+        [message]="equipment.error() ?? ''"
+      >
+        <button type="button" class="btn-primary" (click)="equipment.load()">Try again</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="card"><app-loading-spinner message="Loading equipment…" /></div>
+  }
+</div>

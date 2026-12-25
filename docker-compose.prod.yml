@@ -1,0 +1,52 @@
+# Production-like stack: optimized Angular build behind nginx, API with runtime deps only.
+#
+#   cp .env.example .env    # then set JWT_SECRET
+#   docker compose -f docker-compose.prod.yml up --build -d
+#   App: http://localhost:8080   (nginx proxies /api and /socket.io to the backend)
+#
+# Only nginx is published; MongoDB and the API are reachable only on the internal network.
+
+name: equipment-tracker-prod
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/equipment_tracker
+      CLIENT_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (min 32 chars) in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      TRUST_PROXY: 1 # nginx sits in front; rate limits use the real client IP
+
+  web:
+    build:
+      context: ./frontend
+      target: prod
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  mongo-data:

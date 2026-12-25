@@ -1,0 +1,57 @@
+<div class="mx-auto max-w-2xl space-y-6">
+  <a [routerLink]="isEdit() ? ['/equipment', id()] : ['/equipment']" class="back-link">
+    <mat-icon class="icon-sm" aria-hidden="true">arrow_back</mat-icon> Back
+  </a>
+
+  @if (notFound()) {
+    <div class="card">
+      <app-empty-state
+        icon="error_outline"
+        title="Equipment not found"
+        message="It may have been deleted, or the link is incorrect."
+      >
+        <a routerLink="/equipment" class="btn-primary">Go to dashboard</a>
+      </app-empty-state>
+    </div>
+  } @else if (isEdit() && !item()) {
+    <div class="card"><app-loading-spinner message="Loading equipment…" /></div>
+  } @else {
+    <section class="card">
+      <div class="border-b border-slate-200 p-6">
+        <h1 class="text-xl font-semibold text-slate-900">
+          {{ isEdit() ? 'Edit equipment' : 'Add equipment' }}
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+          {{
+            isEdit()
+              ? 'Update the details of this equipment.'
+              : 'Register a new piece of equipment.'
+          }}
+        </p>
+      </div>
+      @if (changedElsewhere()) {
+        <div
+          class="notice notice-warning mx-6 mt-6 flex flex-col gap-2 sm:flex-row sm:items-center"
+          role="status"
+        >
+          <span class="flex-1">
+            This equipment was changed by someone else while you were editing. Saving will
+            overwrite their changes.
+          </span>
+          <button type="button" class="btn-secondary shrink-0" (click)="loadLatest()">
+            Load latest
+          </button>
+        </div>
+      }
+      <app-equipment-form
+        [initialValue]="initialValue()"
+        [saving]="saving()"
+        [submitLabel]="isEdit() ? 'Save changes' : 'Add equipment'"
+        [typeSuggestions]="equipment.types()"
+        [serverErrors]="serverErrors()"
+        (save)="save($event)"
+        (cancel)="cancel()"
+      />
+    </section>
+  }
+</div>

@@ -1,0 +1,154 @@
+<div class="space-y-6">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
+      <p class="mt-1 text-sm text-slate-500">Monitor and manage all equipment in one place.</p>
+    </div>
+    <a routerLink="/equipment/new" class="btn-primary self-start sm:self-auto">
+      <mat-icon class="icon-sm" aria-hidden="true">add</mat-icon> Add equipment
+    </a>
+  </header>
+
+  <ul class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    @for (stat of stats(); track stat.label) {
+      <li>
+        <a
+          routerLink="/equipment"
+          [queryParams]="{ status: stat.status }"
+          class="card flex items-center gap-3 p-4 transition-shadow hover:shadow-md sm:gap-4 sm:p-5"
+        >
+          <span
+            class="flex size-10 shrink-0 items-center justify-center rounded-lg"
+            [class]="stat.accent"
+          >
+            <mat-icon aria-hidden="true">{{ stat.icon }}</mat-icon>
+          </span>
+          <span class="min-w-0">
+            <span class="block truncate text-xs font-medium text-slate-500 sm:text-sm">{{
+              stat.label
+            }}</span>
+            <span class="block text-2xl font-semibold text-slate-900">
+              {{ equipment.loaded() ? stat.value : '–' }}
+            </span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+
+  <section class="card" aria-labelledby="list-title">
+    <div class="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center">
+      <h2 id="list-title" class="text-base font-semibold text-slate-900">
+        Equipment <span class="text-sm font-normal text-slate-500">({{ filtered().length }})</span>
+      </h2>
+
+      <div class="flex flex-col gap-2 sm:flex-row lg:ml-auto">
+        <label class="relative block">
+          <span class="sr-only">Search equipment</span>
+          <mat-icon
+            class="icon-sm pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          >
+            search
+          </mat-icon>
+          <input
+            #searchInput
+            type="search"
+            placeholder="Search name or type…"
+            class="form-control mt-0 pl-9 sm:w-56"
+            [value]="search()"
+            (input)="search.set(searchInput.value)"
+          />
+        </label>
+
+        <label class="block">
+          <span class="sr-only">Filter by type</span>
+          <select
+            #typeSelect
+            class="form-control mt-0 sm:w-40"
+            (change)="typeFilter.set(typeSelect.value)"
+          >
+            <option value="" [selected]="!typeFilter()">All types</option>
+            @for (type of equipment.types(); track type) {
+              <option [value]="type" [selected]="typeFilter() === type">{{ type }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="sr-only">Filter by status</span>
+          <select
+            #statusSelect
+            class="form-control mt-0 sm:w-44"
+            (change)="setStatusFilter(statusSelect.value)"
+          >
+            <option value="" [selected]="!statusFilter()">All statuses</option>
+            @for (status of statuses; track status) {
+              <option [value]="status" [selected]="statusFilter() === status">{{ status }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    @if (equipment.error() && !equipment.loaded()) {
+      <app-empty-state
+        icon="error_outline"
+        title="Couldn't load equipment"
+        [message]="equipment.error() ?? ''"
+      >
+        <button type="button" class="btn-primary" (click)="equipment.load()">Try again</button>
+      </app-empty-state>
+    } @else if (!equipment.loaded()) {
+      <app-loading-spinner message="Loading equipment…" />
+    } @else if (equipment.items().length === 0) {
+      <app-empty-state
+        title="No equipment yet"
+        message="Add your first piece of equipment to start tracking it."
+      >
+        <a routerLink="/equipment/new" class="btn-primary">Add equipment</a>
+      </app-empty-state>
+    } @else if (filtered().length === 0) {
+      <app-empty-state
+        icon="search_off"
+        title="No matching equipment"
+        message="Try a different search term or status filter."
+      >
+        <button type="button" class="btn-secondary" (click)="clearFilters()">Clear filters</button>
+      </app-empty-state>
+    } @else {
+      <app-equipment-table
+        class="hidden md:block"
+        [items]="paged()"
+        [busyId]="busyId()"
+        (statusChange)="changeStatus($event.item, $event.status)"
+        (remove)="delete($event)"
+      />
+
+      <ul class="divide-y divide-slate-100 md:hidden">
+        @for (item of paged(); track item._id) {
+          <li>
+            <app-equipment-card
+              [item]="item"
+              [busy]="busyId() === item._id"
+              (statusChange)="changeStatus(item, $event)"
+              (remove)="delete(item)"
+            />
+          </li>
+        }
+      </ul>
+
+      @if (filtered().length > pageSizeOptions[0]) {
+        <mat-paginator
+          class="border-t border-slate-200"
+          [length]="filtered().length"
+          [pageIndex]="currentPage()"
+          [pageSize]="pageSize()"
+          [pageSizeOptions]="pageSizeOptions"
+          aria-label="Select page of equipment"
+          (page)="onPage($event)"
+        />
+      }
+    }
+  </section>
+</div>

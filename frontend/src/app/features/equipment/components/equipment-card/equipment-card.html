@@ -1,0 +1,51 @@
+<div class="p-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <a
+        [routerLink]="['/equipment', item()._id]"
+        class="block truncate font-medium text-slate-900 hover:text-indigo-600"
+      >
+        {{ item().name }}
+      </a>
+      <p class="mt-0.5 text-sm text-slate-500">{{ item().type }}</p>
+    </div>
+    <app-equipment-status
+      [status]="item().status"
+      [editable]="true"
+      [busy]="busy()"
+      [label]="'Status of ' + item().name"
+      (statusChange)="statusChange.emit($event)"
+    />
+  </div>
+
+  <div class="mt-3 flex items-center justify-between">
+    <span class="text-xs text-slate-400"
+      >Updated {{ item().updatedAt | date: 'MMM d, h:mm a' }}</span
+    >
+    <div class="flex items-center gap-1">
+      <a
+        [routerLink]="['/equipment', item()._id]"
+        class="btn-icon"
+        [attr.aria-label]="'View ' + item().name"
+      >
+        <mat-icon class="icon-sm" aria-hidden="true">visibility</mat-icon>
+      </a>
+      <a
+        [routerLink]="['/equipment', item()._id, 'edit']"
+        class="btn-icon"
+        [attr.aria-label]="'Edit ' + item().name"
+      >
+        <mat-icon class="icon-sm" aria-hidden="true">edit</mat-icon>
+      </a>
+      <button
+        type="button"
+        class="btn-icon hover:bg-red-50 hover:text-red-600"
+        [attr.aria-label]="'Delete ' + item().name"
+        [disabled]="busy()"
+        (click)="remove.emit()"
+      >
+        <mat-icon class="icon-sm" aria-hidden="true">delete</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

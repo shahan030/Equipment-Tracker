@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log*
+*.log
+.env
+.env.*
+!.env.example
+test
+spec.json
+debug-swagger.js
+Dockerfile
+.dockerignore
